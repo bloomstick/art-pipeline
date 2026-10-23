@@ -1,4 +1,8 @@
-"""Generate one image via ComfyUI and save to OUT. Usage: gen.py --prompt ... --out ... [--w 1024 --h 1024 --seed N --ckpt ... --steps 4]"""
+"""Generate one image via ComfyUI and save to OUT. Usage: gen.py --prompt ... --out ... --ckpt CKPT --steps N [--w 1024 --h 1024 --seed N --cfg 1.5 --sampler euler --scheduler normal]
+
+--ckpt and --steps are REQUIRED (no defaults): silent draft settings burned
+several finals (sd_xl_turbo 4-step). For Z-Image-Turbo int8 scene work use
+gen_z.py instead (proven 8-step graph)."""
 import argparse, os, json, sys, time, urllib.request
 
 COMFY = os.environ.get('COMFY_URL', 'http://127.0.0.1:8188')
@@ -9,8 +13,10 @@ p.add_argument('--out', required=True)
 p.add_argument('--w', type=int, default=1024)
 p.add_argument('--h', type=int, default=1024)
 p.add_argument('--seed', type=int, default=1234)
-p.add_argument('--ckpt', default='sd_xl_turbo_1.0_fp16.safetensors')
-p.add_argument('--steps', type=int, default=4)
+p.add_argument('--ckpt', required=True,
+               help='checkpoint file (no default on purpose; sd_xl_turbo is removed — see gen_z.py for Z-Image finals)')
+p.add_argument('--steps', type=int, required=True,
+               help='sampler steps (no default on purpose; 4-step turbo drafts were the mistake)')
 p.add_argument('--cfg', type=float, default=1.5)
 p.add_argument('--sampler', default='euler')
 p.add_argument('--scheduler', default='normal')

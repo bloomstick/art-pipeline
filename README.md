@@ -36,13 +36,17 @@ Portable env contract (no machine paths here — set per PC, see MACHINE-SETUP):
   --disable-auto-launch` (stock ROCm 7.x lacks gfx1032 support).
   Requires Adrenalin 26.x + TdrDelay/TdrDdiDelay=60+.
 - Checkpoints (installed per MACHINE-SETUP §3, never committed):
-  `animagine-xl-4.0` + `-opt` (Opt is the DEFAULT for all
-  character/scene work: card-documented stability/anatomy wins, clean
-  faces three runs straight including an 8-head crossover, Aniplace
-  verdict 2026-10-13; noveldream keeps base 4.0 for single VN sprites
-  per their 2026-10-11 A/B until they re-test),
+  **`z_image_turbo_int8_convrot` + CLIP `qwen_3_4b_fp8_mixed` + VAE `ae`
+  (DEFAULT scene/photoreal finals via `gen_z.py`, 8-step proven graph;
+  also covers quick drafts)**, `animagine-xl-4.0` + `-opt` (Opt is the
+  DEFAULT for anime character/scene work: card-documented stability/anatomy
+  wins, clean faces three runs straight including an 8-head crossover,
+  Aniplace verdict 2026-10-13; noveldream keeps base 4.0 for single VN
+  sprites per their 2026-10-11 A/B until they re-test),
   `sd_xl_base_1.0` (logos/marks — Opt is an illustration model, not a
-  mark tool), `sd_xl_turbo_1.0_fp16` (drafts only).
+  mark tool). **`sd_xl_turbo_1.0_fp16` REMOVED from the machine
+  (2026-10-20)** — its 4-step recipe produced draft-quality finals; only
+  re-download with a ledger justification.
   IPAdapter (`models/ipadapter` + `models/clip_vision`) for `ipa.py`.
   Upscaler `RealESRGAN_x4plus.pth` (`ART_ESRGAN_MODEL`) for `cupscale.py`.
 - Python 3.12 with `rembg[cpu]`, `Pillow`, `numpy`, `opencv-python`
@@ -55,7 +59,7 @@ Portable env contract (no machine paths here — set per PC, see MACHINE-SETUP):
 
 | script | purpose |
 |---|---|
-| `smoke.py` | Server check: waits for ComfyUI, runs SDXL-Turbo 512px job (`smoke.py [OUT]`) |
+| `smoke.py` | Server check: waits for ComfyUI, runs one Z-Image-Turbo int8 render via `gen_z.py` (`smoke.py [OUT]`), 1024² |
 | `gen.py` | ComfyUI txt2img. `--prompt --out [--ckpt --steps --cfg --sampler --scheduler --w --h --seed]` (defaults: 4-step Turbo 1024 drafts — finals MUST override ckpt/steps) |
 | `ipa.py` | Style-locked txt2img via IPAdapter (`--ref` style anchor, `--weight` default 0.5 locked, `--wtype`) |
 | `refine.py` | img2img polish / expression variants (`--denoise`, expression-only prompt deltas) |

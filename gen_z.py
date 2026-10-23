@@ -99,4 +99,11 @@ while time.time() - t0 < 1500:
         urllib.request.urlretrieve(q, a.out)
         print(f'saved {a.out} in {round(time.time() - t0)}s (workflow embedded)', flush=True)
         sys.exit(0)
+    if e and e.get('status', {}).get('status_str') == 'error':
+        msgs = e.get('status', {}).get('messages', [])
+        err = next((m[1].get('exception_message', '') for m in msgs
+                    if m[0] == 'execution_error'), 'unknown error')
+        node = next((m[1].get('node_id', '?') for m in msgs if m[0] == 'execution_error'), '?')
+        sys.exit(f'generation FAILED at node {node}: {err} '
+                 f'(fail-fast: previous behaviour burned the full timeout silently)')
 sys.exit('generation timed out')

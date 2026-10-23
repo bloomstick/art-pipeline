@@ -25,6 +25,25 @@ scripts/recipes bump MINOR, breaking flag/model changes bump MAJOR.
 
 ## [Unreleased]
 
+- **`sd_xl_turbo_1.0_fp16` removed from the machine; banned in all guidance
+  (2026-10-20).** Root cause of the banner-rebuild failure chain:
+  `media_generate` hard-coded a 4-step Turbo recipe (draft quality on any
+  checkpoint), so "finals" were silently drafts. Z-Image-Turbo int8
+  (`gen_z.py`, proven 8-step graph) becomes the DEFAULT for scene/photoreal
+  finals AND quick drafts. Changes: live plugin + vendored copy submit via
+  `gen_z.py` (ckpt knob removed); `gen.py` requires explicit `--ckpt/--steps`
+  (no silent defaults); `smoke.py` probes via a Z-Image render; SKILL recipe
+  table re-pointed; MACHINE-SETUP table marks turbo REMOVED.
+- **Launcher convention hardened (2026-10-20): ComfyUI must never inherit
+  console pipes.** A server launched in the background whose parent
+  shell/session exited kept a dead stderr handle: every KSampler job failed
+  at the first tqdm progress write (`OSError [Errno 22]`), and pollers saw
+  only silence. `start-comfyui.ps1` now starts the server DETACHED via
+  `Start-Process` with output redirected to
+  `COMFY_DIR\user\logs\comfyui_<stamp>.{out,err}.log`, and forces
+  `PYTHONUTF8=1` + `PYTHONIOENCODING=utf-8` (fixes 'charmap' codec failures
+  in ComfyUI-Manager prestartup on non-UTF consoles) alongside the existing
+  `TQDM_DISABLE=1`. Machine copy (`C:\AI\start-comfyui.ps1`) mirrors this.
 - `verify.py`: cutout verification (magenta composite + JSON pixel audit:
   `w,h,has_alpha,transparent_pct,magenta_visible_pct,near_white_pct`),
   ported from the last FATHER-side image tool with own logic

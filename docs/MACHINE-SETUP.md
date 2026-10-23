@@ -41,7 +41,8 @@ Plus: AMD Adrenalin 26.x, `TdrDelay`/`TdrDdiDelay` = 60+, `TQDM_DISABLE=1`
 | `animagine-xl-4.0.safetensors` | HuggingFace `cagliostrolab/animagine-xl-4.0` | ~6.9 GB | characters (base) |
 | `animagine-xl-4.0-opt.safetensors` | same repo, Opt variant | ~6.9 GB | characters (DEFAULT — anatomy wins) |
 | `sd_xl_base_1.0.safetensors` | `stabilityai/stable-diffusion-xl-base-1.0` | ~6.9 GB | logos/marks |
-| `sd_xl_turbo_1.0_fp16.safetensors` | `stabilityai/sdxl-turbo` | ~3.4 GB | drafts only |
+| `z_image_turbo_int8_convrot` (UNET) + `qwen_3_4b_fp8_mixed` (CLIP) + `ae` (VAE) | Z-Image-Turbo int8 bundle | see upstream | scene/photoreal finals via `gen_z.py` (DEFAULT), also drafts |
+| ~~`sd_xl_turbo_1.0_fp16.safetensors`~~ | ~~`stabilityai/sdxl-turbo`~~ | ~3.4 GB | **REMOVED 2026-10-20** — draft-quality finals trap; do not install |
 | `RealESRGAN_x4plus.pth` | `xinntao/Real-ESRGAN` releases | ~64 MB | `esrgan.py` / `cupscale.py` |
 | OpenPoseXL2 model | `thibaud/controlnet-openpose-sdxl-1.0` | ~5.0 GB | pose ControlNet (T-pose sheets) |
 
@@ -56,7 +57,7 @@ Custom nodes (via ComfyUI-Manager or git): `comfyui_controlnet_aux`
 
 ## 5. Verify (in order, stop at first red)
 
-1. `python smoke.py` → `output/smoke.png` (Turbo 512px).
+1. `python smoke.py` → `output/smoke.png` (Z-Image int8 1024², via `gen_z.py`).
 2. `esrgan.py --help` → usage (proves argparse; needs `ART_ESRGAN_MODEL`
    for real runs).
 3. `python -m compileall <repo>` → zero errors.

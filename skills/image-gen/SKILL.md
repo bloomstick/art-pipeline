@@ -1,6 +1,6 @@
 ---
 name: image-gen
-description: "Canonical local anime image-generation workflow (ComfyUI + AMD RX 6600 XT). Use for ANY anime character/concept/splash task: setup, proven recipes, anatomy negatives, face detailing, turnaround sheets, and the mandatory ledger rule. Encodes all experience to date — follow it instead of rediscovering."
+description: "Canonical local image-generation workflow (ComfyUI + AMD RX 6600 XT): Z-Image-Turbo int8 for scene/photoreal finals via gen_z.py, animagine-xl-4.0-opt for anime characters, proven recipes, anatomy negatives, face detailing, turnaround sheets, and the mandatory ledger rule. Encodes all experience to date — follow it instead of rediscovering."
 ---
 
 # image-gen — canonical anime generation workflow
@@ -14,13 +14,23 @@ Full install instructions (no binaries in this repo, ever):
 - Server: `start-comfyui.ps1` in this repo (`COMFY_DIR` + `COMFY_PYTHON`
   required; port parsed from `COMFY_URL`, default 8188) → patientx-cfz
   fork flags `--lowvram --disable-pinned-memory --preview-method auto
-  --disable-auto-launch`.
+  --disable-auto-launch`. The launcher DETACHES the server (Start-Process;
+  logs land in `COMFY_DIR\user\logs\`) and forces UTF-8 + `TQDM_DISABLE=1`.
+  Never launch ComfyUI inheriting a shell's console pipes: a dead parent
+  leaves a dead stderr handle and every job then fails at the first tqdm
+  write (`OSError [Errno 22]`, proven 2026-10-20).
 - GPU: AMD RX 6600 XT (gfx1032) via TheRock nightly builds — official ROCm
   7.x lacks gfx1032. Adrenalin 26.x + TdrDelay/TdrDdiDelay=60+.
 - Checkpoints (installed per MACHINE-SETUP §3, never committed):
-  `animagine-xl-4.0` + **`-opt` (DEFAULT for all character/scene work —
-  card-documented anatomy wins)**, `sd_xl_base_1.0` (logos/marks),
-  `sd_xl_turbo_1.0_fp16` (drafts only).
+  **`z_image_turbo_int8_convrot` + CLIP `qwen_3_4b_fp8_mixed` + VAE `ae`
+  (DEFAULT for all scene/photoreal finals — submit via `gen_z.py`, 8-step
+  proven graph)**, `animagine-xl-4.0` + `-opt` (anime character/scene work —
+  card-documented anatomy wins), `sd_xl_base_1.0` (logos/marks — via `gen.py`
+  with explicit steps/sampler, never 4-step).
+  **`sd_xl_turbo_1.0_fp16` was REMOVED from the machine (2026-10-20):** the
+  4-step draft recipe it rode on produced misleading "final-looking" mush
+  (root cause of a banner-rebuild failure chain); never re-install it for
+  regular work — Z-Image covers quick drafts too (`gen_z.py`, 1024²).
 - Paths: `COMFY_URL` (server), `COMFY_INPUT` (REQUIRED), `ART_OUTPUT_DIR`
   (default `output/` in repo — the single staging folder),
   `ART_ESRGAN_MODEL` (REQUIRED for esrgan), `ART_VENV_PY`,
@@ -31,17 +41,23 @@ Full install instructions (no binaries in this repo, ever):
   — REQUIRED reading before scripting any run (documents the
   `Invoke-WebRequest /` non-interactive probe bug).
 - Crash ban (measured): plain `euler` above 512px kills the GPU. Finals use
-  `euler_ancestral` (Animagine) or `dpmpp_2m/karras` (SDXL base).
-  Clients must enforce this (exit, don't run).
+  `euler_ancestral` (Animagine) / `dpmpp_2m/karras` (SDXL base) /
+  `res_multistep` (Z-Image — fixed in `gen_z.py`). Clients must enforce
+  this (exit, don't run). Prompt ban (measured 2026-10-20): stacking
+  "cinematic/haze/shallow depth of field/bokeh" on SDXL base yields fog;
+  concrete subjects + composition guards hold detail. Off-bucket sizes
+  (e.g. 1344×768) = BSOD risk through the wrapper — 1024×1024 only, or
+  proven native buckets.
 
 ## 1. Recipe table (start here, deviate only with a ledger note)
 
 | use | ckpt | sampler / sched | steps / CFG | size |
 |---|---|---|---|---|
-| smoke probe | turbo_fp16 | euler / normal | 1–4 / 0.0 | 512 |
+| smoke probe | z_image_turbo_int8 (via `smoke.py` → `gen_z.py`) | res_multistep / simple (frozen) | 8 / 1.0 | 1024² |
+| scene/photoreal final | z_image_turbo_int8 (via `gen_z.py`) | res_multistep / simple (frozen) | 8 / 1.0 | 1024², 1280×720 (§1.1) |
 | character sheet (final) | animagine-xl-4.0-**opt** | euler_ancestral / normal | 28 / 5.0 | 832×1216 portrait, 1024² square |
 | logos/marks | sd_xl_base_1.0 | dpmpp_2m / karras | 40 / 7.0 | 1024² native |
-| drafts (never ship) | turbo_fp16 | euler / normal | 1–4 / 0.0 | 512 |
+| quick draft (never ship) | z_image_turbo_int8 (via `gen_z.py`) | res_multistep / simple (frozen) | 8 / 1.0 | 1024² |
 
 Native buckets only — off-bucket sizes degrade anatomy by themselves.
 
@@ -74,8 +90,8 @@ Machine verdicts (RX 6600 XT gfx1032, 8 GB, measured 2026-10-16):
 - Character sheets: `character reference sheet`, plain white/light
   background, `neutral expression`, outfit locked per phrase.
 - Provenance: the `featured/` quality run (seeds 911–919) is archived with
-  full workflows in `reference/featured-workflows/` — steal structure
-  from those prompts before inventing.
+  full workflows in the art-pipeline repo `reference/featured-workflows/`
+  — steal structure from those prompts before inventing.
 
 ## 3. Negative blocks (layered — use ALL THREE for characters)
 
@@ -116,7 +132,10 @@ Machine verdicts (RX 6600 XT gfx1032, 8 GB, measured 2026-10-16):
 ## 7. Batch + finish discipline
 
 - Batches of 3 candidates, pick best with written reasons; img2img refine
-  at low denoise for finalists only. Never ship Turbo raw.
+  at low denoise for finalists only. Never ship un-reviewed drafts raw —
+  and never mistake a 4-step draft recipe for a final (the retired
+  sd_xl_turbo trap; finals are `gen_z.py` 8-step or `gen.py` with explicit
+  `--steps`).
 - Cutouts: upscale opaque BEFORE masking (upscalers invent detail in
   transparent zones); rembg isnet-general-use; `verify.py` (magenta
   composite `(255,0,255)` + JSON pixel audit), never eyeballed previews.
