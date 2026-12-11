@@ -60,9 +60,10 @@ Full install instructions (no binaries in this repo, ever):
 | use | ckpt | sampler / sched | steps / CFG | size |
 |---|---|---|---|---|
 | smoke probe | z_image_turbo_int8 (via `smoke.py` → `gen_z.py`) | res_multistep / simple (frozen) | 8 / 1.0 | 1024² |
-| **everything final (default)** | **`gen_z.py` / z_image_turbo_int8_convrot** | res_multistep / simple (frozen) | 8 / 1.0 | 1024², 1280×720, 720×1280 (§1.1) |
+| **everything final (default)** | **`gen_z.py` / z_image_turbo_int8_convrot** | res_multistep / simple (frozen) | 8 / 1.0 | 1024² or 1280×720 — **the only two probed sizes** (§1.1) |
 | characters, sprites, sheets (final) | `gen_z.py` / z_image_turbo_int8_convrot | res_multistep / simple (frozen) | 8 / 1.0 | 1024² (proven: full-body 1024² trims and cuts cleanly) |
-| anime scene / background (final) | `gen_z.py` / z_image_turbo_int8_convrot | res_multistep / simple (frozen) | 8 / 1.0 | 1280×720 / 720×1280 |
+| anime scene / background (final) | `gen_z.py` / z_image_turbo_int8_convrot | res_multistep / simple (frozen) | 8 / 1.0 | 1280×720 landscape, or 1024² for portrait sources |
+| portrait/9:16 output | same render, then **crop/outpaint in post** | — | — | never render 720×1280 — banned (§1.1) |
 | logos/marks | sd_xl_base_1.0 via `gen.py` | dpmpp_2m / karras | 40 / 7.0 | 1024² native |
 | quick draft (never ship) | `gen_z.py` / z_image_turbo_int8_convrot | res_multistep / simple (frozen) | 8 / 1.0 | 1024² |
 | **backup only** — a subject Z-Image provably fails | animagine-xl-4.0-**opt** via `gen.py` | euler_ancestral / normal | 28 / 5.0 | 832×1216 portrait, 1024² square |
@@ -92,8 +93,26 @@ Machine verdicts (RX 6600 XT gfx1032, 8 GB, measured 2026-10-16):
 - BANNED: **1536×864** — VAE decode stalls gfx1032 (8+ min silence at
   `AutoencodingEngine prepared`, queue timeouts, process kill took the
   server down with it). Larger buckets untested = banned until probed.
-- Policy (binding): never batch on an unprobed size. One still-life
-  probe first; a size that stalls decode once is banned, not retried.
+- BANNED (measured 2026-12-11): **720×1280** — the 9:16 portrait twin of the
+  proven landscape bucket is NOT symmetric on this card. A real job sat in
+  the queue past 300 s with GPU at 3%, then failed at `VAEDecode` with
+  `CUDA error: unspecified launch failure` / `hipErrorLaunchFailure`.
+  Same failure class as 1536×864. Portrait work is produced at **1024² or
+  1280×720 and cropped**, never by rotating a proven bucket.
+- Policy (binding): never batch on an unprobed size. One still-life probe
+  first; a size that stalls decode once is banned, not retried. A bucket
+  appearing in the official resolution table is NOT a verdict — the table
+  is the model's vocabulary, this list is the card's.
+- Operational preference (binding): **change resolution rarely, and match the
+  surface, not the subject.** **1024²** is the battle-proven default and the
+  correct source for every portrait surface (heroes, cards, sprites, the
+  9:16 home screen) and for props/drafts. **1280×720** is for landscape
+  surfaces only (battle stage in landscape, world map, desktop home).
+  Assign a size to a *surface*, never to a batch convenience: rendering a
+  9:16 target from a 16:9 source throws away most of the frame and crops
+  through a composition authored for the wrong aspect. Do not re-roll sizes
+  inside a batch — every bucket change pays model re-init and re-opens
+  decode risk.
 
 ## 2. Prompt patterns
 
@@ -162,6 +181,13 @@ Machine verdicts (RX 6600 XT gfx1032, 8 GB, measured 2026-10-16):
   BSOD during prolonged warm-ComfyUI generation. Restart the server
   between long batches; never leave it warm overnight. One server, one
   job at a time; prove it down after (`/` connection-refused).
+- **Decode crash leaves a wedged worker (measured 2026-12-11).** After a
+  failed `VAEDecode`, the process can stay alive with an open port while no
+  job ever runs: `/queue` accepts submissions, `running` stays 0, GPU ~2%,
+  and `interrupt` + `queue clear` return 200 without helping. "Server
+  answers" is NOT "worker alive". Recovery is a PID restart —
+  `docs/COMFYUI-OPS.md` §3 (signature) and §7 (procedure). Preflight every
+  batch: the previous run must have ended `saved`, not `FAILED`.
 
 ## 8. LEDGER RULE (binding — the reason this skill exists)
 

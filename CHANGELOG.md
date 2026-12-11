@@ -25,6 +25,40 @@ scripts/recipes bump MINOR, breaking flag/model changes bump MAJOR.
 
 ## [Unreleased]
 
+### 2026-12-11 — 720×1280 banned (measured), portrait work comes from crops
+
+- **720×1280 is BANNED on gfx1032.** A real Z-Image job sat past 300 s with GPU at 3%, then failed at `VAEDecode` with `CUDA error: unspecified launch failure` / `hipErrorLaunchFailure`. Same class as the 1536×864 stall. The official resolution table lists it; the machine verdict does not — a table entry is not a verdict.
+- **Rule added:** portrait deliverables are rendered at 1024² and cropped in post. Never rotate a proven landscape bucket.
+- SKILL 1.1 verdicts + 1 recipe table updated.
+
+### 2026-12-11 — wedged worker after decode crash: signature + recovery documented
+
+- A crashed `VAEDecode` can leave the server **alive and lying**: port open,
+  `/queue` accepts submissions, `running` stays 0, GPU ~2%, `interrupt` and
+  `queue clear` both return 200 and change nothing. Diagnosed live on
+  720×1280.
+- `docs/COMFYUI-OPS.md` §3 gained the wedged-worker signature; new **§7
+  Decode-crash recovery** documents the interrupt → re-probe → PID stop →
+  prove-down → relaunch → resubmit-same-spec ladder, plus the batch
+  preflight ("previous run ended `saved`, not `FAILED`") and the
+  one-variable-per-retry rule.
+- SKILL §7 carries the short form so agents stop treating a live port as a
+  live worker.
+
+
+
+- **`720×1280` is BANNED on gfx1032.** The 9:16 portrait twin of the proven
+  1280×720 bucket is not symmetric on this card: a real Z-Image job sat past
+  300 s with GPU at 3%, then failed at `VAEDecode` with
+  `CUDA error: unspecified launch failure` / `hipErrorLaunchFailure`. Same
+  class as the 1536×864 stall. The official resolution table lists it; the
+  machine verdict does not, and a table entry is not a verdict.
+- **Rule added:** portrait deliverables are rendered at 1024² or 1280×720
+  and cropped/outpainted in post. Never produce a portrait target by
+  rotating a proven landscape bucket.
+- SKILL §1.1 verdicts + §1 recipe table updated; the "everything final" row
+  now names the only two probed sizes.
+
 ### 2026-12-11 — Z-Image is the model for everything (ruling + doc correction)
 
 - **Audit finding:** 68 of 68 shipped asset workflows in
