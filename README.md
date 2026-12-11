@@ -128,6 +128,12 @@ attempts recorded in the ledger. A consumer doc claiming animagine is the
 - emberpact `docs/art-pipeline.md`: unit-token / arena / icon recipes
   (UNPROVEN until run on the box), ledgers beside shipped assets.
 
+**Painted backgrounds that sit behind UI** (gacha reveals, menus, results,
+loading) are a different asset class from splash art and fail differently:
+pack four structures into one frame and an 8-step turbo graph smears every
+one of them. Rules, prompt shape, negatives and the scrim test:
+`docs/BACKDROP-PLATES.md`.
+
 ## Places (disambiguation — read before generating)
 
 | Place | What it is | Rule |

@@ -25,6 +25,12 @@ scripts/recipes bump MINOR, breaking flag/model changes bump MAJOR.
 
 ## [Unreleased]
 
+### 2026-12-12 — backdrop plates are their own asset class
+
+- **New doc `docs/BACKDROP-PLATES.md`.** Painted backgrounds that sit behind UI fail differently from splash art: an 8-step turbo graph has a fixed detail budget, and four named structures in one 1024² frame gets you a quarter of the detail on each, i.e. smears at every junction. Evidence pair committed in the log: `gacha_01` (altar + ring + arch + starflowers + rays → rejected at 100%) vs `gacha_03` (two arches + one light shaft + moss → accepted).
+- **Rules:** one structure, one light, one third; reserve the centre for the interface explicitly; ban `rich detail`/`ornate`/`intricate` in backdrop prompts; keep the brightest pixel away from the copy; pass the 40–60% scrim test; check 100% crops on the text zone, never at fit.
+- README app-recipes section points at it. Prompt shape and the minimum negative set are in the doc.
+
 ### 2026-12-11 — 720×1280 banned (measured), portrait work comes from crops
 
 - **720×1280 is BANNED on gfx1032.** A real Z-Image job sat past 300 s with GPU at 3%, then failed at `VAEDecode` with `CUDA error: unspecified launch failure` / `hipErrorLaunchFailure`. Same class as the 1536×864 stall. The official resolution table lists it; the machine verdict does not — a table entry is not a verdict.
