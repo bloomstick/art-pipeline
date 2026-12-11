@@ -33,6 +33,47 @@ scripts/recipes bump MINOR, breaking flag/model changes bump MAJOR.
 
 ### 2026-12-11 — wedged worker after decode crash: signature + recovery documented
 
+- A crashed `VAEDecode` can leave the server **alive and lying**: port open, `/queue` accepts submissions, `running` stays 0, GPU ~2%, `interrupt` and `queue clear` return 200 and change nothing. Diagnosed live on 720x1280.
+- `docs/COMFYUI-OPS.md` 3 gained the wedged-worker signature; new **7 Decode-crash recovery** documents the interrupt -> re-probe -> PID stop -> prove-down -> relaunch -> resubmit-same-spec ladder, the batch preflight, and the one-variable-per-retry rule.
+- SKILL 7 carries the short form so agents stop treating a live port as a live worker.
+
+### 2026-12-11 — cutout.py: one general background-removal command
+
+- Added `cutout.py`. Rationale, measured on two Z-Image sprites: no single
+  matte covers every case. `rmbg --dc` kept a large halo around a lantern
+  bloom; `key_white.py` left white islands inside a golem's ring halo and
+  between its legs; `rmbg --am` fixed the enclosed regions but clipped thin
+  interior detail on the hero.
+- The tool builds both candidates (plain + alpha-matted), erodes
+  neutral-white fringe, unblends the surviving edge band, scores both on
+  `boundary_white + 2 * stray_white`, and keeps the better one; matting must
+  win by 15% because it clips interior detail on a near-tie. `--trim` crops
+  to the alpha bbox. `--force-am` / `--no-am` exist for a named deviation.
+- Nothing is tuned per image, which was the ask: the previous approach
+  (`key_white` here, `rmbg --am` there) required knowing each sprite's
+  failure mode before running anything.
+- SKILL §7 now leads with `cutout.py` and keeps the legacy tools as named
+  fallbacks.
+
+
+
+- Measured both tools on Z-Image sprites rendered on flat white:
+  `key_white.py` produced a clean halo-free hero (76.508% transparent,
+  `near_white_pct` 1.794) where `rmbg.py --dc` kept a large soft halo around
+  the silhouette. `--dc` fixes edge colour, not mask shape.
+- `key_white.py` fails differently: it cannot flood **enclosed** white
+  (between legs, inside a ring halo, under an arm). The golem test measured
+  `near_white_pct` 5.588 with visible white islands; `rmbg.py --am` resolved
+  the same sprite to 0.063 with correct interior transparency.
+- SKILL §7 now carries the five-step ladder (key_white → why rmbg --dc is
+  not a substitute → enclosed-white failure → verify on magenta via
+  `verify.py` → trim to alpha bbox) plus the one-line rule of thumb.
+- Reinforces the existing rule: transparency renders as the viewer's own
+  background, so cutouts are judged by the magenta composite and the JSON
+  census, never by a preview.
+
+
+
 - A crashed `VAEDecode` can leave the server **alive and lying**: port open,
   `/queue` accepts submissions, `running` stays 0, GPU ~2%, `interrupt` and
   `queue clear` both return 200 and change nothing. Diagnosed live on

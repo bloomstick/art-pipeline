@@ -174,9 +174,29 @@ Machine verdicts (RX 6600 XT gfx1032, 8 GB, measured 2026-10-16):
   and never mistake a 4-step draft recipe for a final (the retired
   sd_xl_turbo trap; finals are `gen_z.py` 8-step or `gen.py` with explicit
   `--steps`).
-- Cutouts: upscale opaque BEFORE masking (upscalers invent detail in
-  transparent zones); rembg isnet-general-use; `verify.py` (magenta
-  composite `(255,0,255)` + JSON pixel audit), never eyeballed previews.
+- **Cutouts: use `cutout.py` (2026-12-11).** One command, no per-image
+  tuning: `cutout.py --inn IN --out OUT --trim --json`. It builds both a
+  plain and an alpha-matted candidate, erodes neutral-white fringe, unblends
+  the edge band, scores both on visible artefacts, and keeps the better one
+  (matting must win by 15% to be preferred; it clips interior detail on a
+  near-tie). It exists because no single matte covers every sprite:
+  - a plain learned mask keeps **baked glow** (a lantern bloom survived
+    `rmbg --dc` as a large halo);
+  - a border flood-fill (`key_white.py`) cannot reach **enclosed** white
+    (between legs, inside a ring halo);
+  - alpha matting fixes enclosed regions but can nibble thin interior
+    details.
+  Score terms: `boundary_white` (near-white hugging the edge = the halo you
+  see on a dark background) + `2 * stray_white` (white not connected to the
+  body = islands/leftover card). A white costume scores on neither, so it
+  survives.
+- **Legacy tools stay**: `rmbg.py` (raw rembg), `key_white.py` (pure white
+  key), `dematte.py`, `atten.py` — reach for them only when `cutout.py`
+  misbehaves on a named case, and say which one and why in the ledger.
+- Always verify with `verify.py` (magenta composite `(255,0,255)` + JSON
+  pixel audit), never by eyeballed previews. Upscale opaque BEFORE masking
+  (upscalers invent detail in transparent zones). Trim to the alpha bbox
+  before handing an asset to a layout.
 - Warm-server limit (OBSERVED 2026-10-16, cause UNCONFIRMED): full Windows
   BSOD during prolonged warm-ComfyUI generation. Restart the server
   between long batches; never leave it warm overnight. One server, one
