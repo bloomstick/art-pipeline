@@ -125,6 +125,14 @@ Machine verdicts (RX 6600 XT gfx1032, 8 GB, measured 2026-10-16):
   head to feet, feet planted on the ground, facing viewer, centered with
   generous margins on all sides, plain solid white background`). Write one
   prompt grammar for the whole pipeline; do not switch grammars per model.
+- **Sprite prompts are assembled, not written.** Four parts — frozen canon
+  (identity), pose/affect (the only variable), tail (framing + finish),
+  frozen negative — plus seed-lock per character. Full contract, clause
+  table and evidence: `docs/SPRITE-PROMPTS.md`.
+- **Props stay outside the silhouette.** A weapon held across the body's
+  centerline fuses with torso and hands at 8 steps (`point-down greatsword`
+  failed; `rapier down at her side` worked, same seed and prompt body).
+  Generate the character clean; add centerline props as a separate ornament.
 - Character sheets: `character reference sheet`, plain white/light
   background, `neutral expression`, outfit locked per phrase.
 - Provenance: the `featured/` quality run (seeds 911–919) is archived with
@@ -139,6 +147,21 @@ Machine verdicts (RX 6600 XT gfx1032, 8 GB, measured 2026-10-16):
 2. Face (the sharp-eyes upgrade): `deformed face, deformed eyes,
    asymmetrical eyes, crossed eyes, ugly face`
 3. Task-specific: photorealistic/3d/neon/monochrome exclusions per brief.
+
+**For character sprites the layering above is not enough** — the shipped
+`project-FATHER` block also bans framing and background noise, and those
+clauses are load-bearing. Paste this verbatim (append, never remove):
+
+```
+lowres, bad anatomy, bad hands, missing finger, extra digits, fewer digits, cropped, worst quality, deformed face, deformed eyes, asymmetrical eyes, crossed eyes, ugly face, watermark, text, duplicate limbs, ghost limbs, extra arms, fused fingers, photorealistic, 3d render, monochrome, legs cut off, feet out of frame, gray background, speckles, noise, gradient background
+```
+
+Measured on `starlace/hero_04`, seed 550813, identical positive: with a
+hand-written subset the face came back blank, the sword fused through the
+torso, and the field was speckled off-white; with the block above, the
+same seed produced a resolved face, clean cel lineart and a pure white
+field. `gray background, speckles, noise` is what kills keying fringe;
+`legs cut off, feet out of frame` is what guarantees a trimmable cutout.
 
 ## 4. Face detailing (mandatory for close-up quality)
 

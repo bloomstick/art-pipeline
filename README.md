@@ -134,6 +134,11 @@ pack four structures into one frame and an 8-step turbo graph smears every
 one of them. Rules, prompt shape, negatives and the scrim test:
 `docs/BACKDROP-PLATES.md`.
 
+**Character sprites are assembled from a frozen contract**, not written per
+shot: canon block + pose + tail + the full negative, seed-locked. Dropping
+clauses from that negative produces a different class of image on the same
+seed. `docs/SPRITE-PROMPTS.md`.
+
 ## Places (disambiguation — read before generating)
 
 | Place | What it is | Rule |

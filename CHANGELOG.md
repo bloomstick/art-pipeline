@@ -25,6 +25,13 @@ scripts/recipes bump MINOR, breaking flag/model changes bump MAJOR.
 
 ## [Unreleased]
 
+### 2026-12-12 - sprite prompts: the frozen negative is load-bearing
+
+- **New doc `docs/SPRITE-PROMPTS.md`.** project-FATHER's heroine quality comes from a four-part contract, not from luck: frozen canon (identity) + pose/affect (the only variable) + tail (framing/finish) + frozen negative, with one seed locked per character.
+- **SKILL 3 corrected.** The layered negative blocks were a subset of what actually shipped. The real block also bans `legs cut off, feet out of frame, gray background, speckles, noise, gradient background` - the clauses that guarantee a trimmable cutout and a clean key.
+- **Measured:** `starlace/hero_04`, seed 550813, identical positive prompt. Hand-written subset -> blank mask-like face, sword fused through the torso, speckled off-white field. Frozen block -> resolved face, clean cel lineart, pure white field. One variable.
+- **Rule:** props stay outside the silhouette. `point-down greatsword` fuses with the body at 8 steps; `rapier down at her side` does not. Centerline props belong on the card, not in the sprite.
+
 ### 2026-12-12 — backdrop plates are their own asset class
 
 - **New doc `docs/BACKDROP-PLATES.md`.** Painted backgrounds that sit behind UI fail differently from splash art: an 8-step turbo graph has a fixed detail budget, and four named structures in one 1024² frame gets you a quarter of the detail on each, i.e. smears at every junction. Evidence pair committed in the log: `gacha_01` (altar + ring + arch + starflowers + rays → rejected at 100%) vs `gacha_03` (two arches + one light shaft + moss → accepted).
