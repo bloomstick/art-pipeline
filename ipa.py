@@ -18,7 +18,9 @@ p.add_argument('--out', required=True)
 p.add_argument('--w', type=int, default=1024)
 p.add_argument('--h', type=int, default=1024)
 p.add_argument('--seed', type=int, default=68)
-p.add_argument('--ckpt', default='animagine-xl-4.0.safetensors')
+p.add_argument('--ckpt', required=True,
+               help='checkpoint model (BACKUP path only — ipa/patch use CheckpointLoaderSimple and '
+                    'cannot load the Z-Image UNET; primary work is gen_z.py)')
 p.add_argument('--steps', type=int, default=28)
 p.add_argument('--cfg', type=float, default=5.0)
 p.add_argument('--weight', type=float, default=0.5)

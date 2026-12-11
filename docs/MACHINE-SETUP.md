@@ -38,10 +38,10 @@ Plus: AMD Adrenalin 26.x, `TdrDelay`/`TdrDdiDelay` = 60+, `TQDM_DISABLE=1`
 
 | File | Source | Size | Use |
 |---|---|---|---|
-| `animagine-xl-4.0.safetensors` | HuggingFace `cagliostrolab/animagine-xl-4.0` | ~6.9 GB | characters (base) |
-| `animagine-xl-4.0-opt.safetensors` | same repo, Opt variant | ~6.9 GB | characters (DEFAULT — anatomy wins) |
+| `animagine-xl-4.0.safetensors` | HuggingFace `cagliostrolab/animagine-xl-4.0` | ~6.9 GB | backup only (rarely used; keep for comparison) |
+| `animagine-xl-4.0-opt.safetensors` | same repo, Opt variant | ~6.9 GB | backup only via `gen.py` — used when Z-Image provably fails a subject (ledger required) |
 | `sd_xl_base_1.0.safetensors` | `stabilityai/stable-diffusion-xl-base-1.0` | ~6.9 GB | logos/marks |
-| `z_image_turbo_int8_convrot` (UNET) + `qwen_3_4b_fp8_mixed` (CLIP) + `ae` (VAE) | Z-Image-Turbo int8 bundle | see upstream | scene/photoreal finals via `gen_z.py` (DEFAULT), also drafts |
+| `z_image_turbo_int8_convrot` (UNET) + `qwen_3_4b_fp8_mixed` (CLIP) + `ae` (VAE) | Z-Image-Turbo int8 bundle | see upstream | **THE MODEL FOR EVERYTHING** via `gen_z.py`: characters, sprites, sheets, scenes, backgrounds, cards, props, drafts (68/68 shipped FATHER assets used it) |
 | ~~`sd_xl_turbo_1.0_fp16.safetensors`~~ | ~~`stabilityai/sdxl-turbo`~~ | ~3.4 GB | **REMOVED 2026-10-20** — draft-quality finals trap; do not install |
 | `RealESRGAN_x4plus.pth` | `xinntao/Real-ESRGAN` releases | ~64 MB | `esrgan.py` / `cupscale.py` |
 | OpenPoseXL2 model | `thibaud/controlnet-openpose-sdxl-1.0` | ~5.0 GB | pose ControlNet (T-pose sheets) |

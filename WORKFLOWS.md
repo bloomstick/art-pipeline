@@ -20,9 +20,12 @@ Full canonical workflow (setup, recipes, negatives, ledger rule):
 
 ### 1. anime concept
 
-- **Recipe:** `skills/image-gen/SKILL.md` §1 (animagine-xl-4.0-**opt**,
-  euler_ancestral 28 / CFG 5, native buckets) + §2 prompt patterns + §3
-  layered negatives. Crash ban + AMD path per skill §0.
+- **Recipe:** `skills/image-gen/SKILL.md` §1 **"everything final (default)"
+  row — `gen_z.py` / `z_image_turbo_int8_convrot`**, 8 steps, CFG 1.0,
+  `res_multistep` / `simple`, Z-Image native buckets (§1.1) + §2 prompt
+  patterns + §3 layered negatives. Crash ban + AMD path per skill §0.
+- **Backup:** the animagine-xl-4.0-**opt** row (28 / CFG 5, 832×1216) exists
+  only for a subject Z-Image provably fails; ledger the failed attempts.
 - **Reference runs:** `reference/featured-workflows/` (48 workflows +
   provenance README).
 

@@ -1,6 +1,6 @@
 ---
 name: image-gen
-description: "Canonical local image-generation workflow (ComfyUI + AMD RX 6600 XT): Z-Image-Turbo int8 for scene/photoreal finals via gen_z.py, animagine-xl-4.0-opt for anime characters, proven recipes, anatomy negatives, face detailing, turnaround sheets, and the mandatory ledger rule. Encodes all experience to date — follow it instead of rediscovering."
+description: "Canonical local image-generation workflow (ComfyUI + AMD RX 6600 XT): z_image_turbo_int8_convrot via gen_z.py is THE model for everything (characters, sprites, sheets, scenes, backgrounds, cards, props, drafts), animagine-xl-4.0-opt via gen.py is a documented backup only, proven recipes, anatomy negatives, face detailing, turnaround sheets, and the mandatory ledger rule. Encodes all experience to date — follow it instead of rediscovering."
 ---
 
 # image-gen — canonical anime generation workflow
@@ -23,10 +23,16 @@ Full install instructions (no binaries in this repo, ever):
   7.x lacks gfx1032. Adrenalin 26.x + TdrDelay/TdrDdiDelay=60+.
 - Checkpoints (installed per MACHINE-SETUP §3, never committed):
   **`z_image_turbo_int8_convrot` + CLIP `qwen_3_4b_fp8_mixed` + VAE `ae`
-  (DEFAULT for all scene/photoreal finals — submit via `gen_z.py`, 8-step
-  proven graph)**, `animagine-xl-4.0` + `-opt` (anime character/scene work —
-  card-documented anatomy wins), `sd_xl_base_1.0` (logos/marks — via `gen.py`
-  with explicit steps/sampler, never 4-step).
+  — THE MODEL FOR EVERYTHING. Submit via `gen_z.py` (8-step proven graph).
+  Primary and default for all final work: anime characters, sprites,
+  character sheets, scenes, backgrounds, cards, props, and quick drafts.
+  Evidence (2026-12-11 audit): 68/68 shipped asset workflows in
+  `project-FATHER/characters/heroine_2d` used this UNET; zero used a
+  checkpoint model.** `animagine-xl-4.0` + `-opt` is **BACKUP ONLY** —
+  `gen.py` with explicit `--ckpt/--steps/--cfg`, used only when Z-Image
+  repeatedly fails one specific subject and the attempt history is in the
+  ledger; never the default, never a silent fallback.
+  `sd_xl_base_1.0` (logos/marks only).
   **`sd_xl_turbo_1.0_fp16` was REMOVED from the machine (2026-10-20):** the
   4-step draft recipe it rode on produced misleading "final-looking" mush
   (root cause of a banner-rebuild failure chain); never re-install it for
@@ -54,10 +60,17 @@ Full install instructions (no binaries in this repo, ever):
 | use | ckpt | sampler / sched | steps / CFG | size |
 |---|---|---|---|---|
 | smoke probe | z_image_turbo_int8 (via `smoke.py` → `gen_z.py`) | res_multistep / simple (frozen) | 8 / 1.0 | 1024² |
-| scene/photoreal final | z_image_turbo_int8 (via `gen_z.py`) | res_multistep / simple (frozen) | 8 / 1.0 | 1024², 1280×720 (§1.1) |
-| character sheet (final) | animagine-xl-4.0-**opt** | euler_ancestral / normal | 28 / 5.0 | 832×1216 portrait, 1024² square |
-| logos/marks | sd_xl_base_1.0 | dpmpp_2m / karras | 40 / 7.0 | 1024² native |
-| quick draft (never ship) | z_image_turbo_int8 (via `gen_z.py`) | res_multistep / simple (frozen) | 8 / 1.0 | 1024² |
+| **everything final (default)** | **`gen_z.py` / z_image_turbo_int8_convrot** | res_multistep / simple (frozen) | 8 / 1.0 | 1024², 1280×720, 720×1280 (§1.1) |
+| characters, sprites, sheets (final) | `gen_z.py` / z_image_turbo_int8_convrot | res_multistep / simple (frozen) | 8 / 1.0 | 1024² (proven: full-body 1024² trims and cuts cleanly) |
+| anime scene / background (final) | `gen_z.py` / z_image_turbo_int8_convrot | res_multistep / simple (frozen) | 8 / 1.0 | 1280×720 / 720×1280 |
+| logos/marks | sd_xl_base_1.0 via `gen.py` | dpmpp_2m / karras | 40 / 7.0 | 1024² native |
+| quick draft (never ship) | `gen_z.py` / z_image_turbo_int8_convrot | res_multistep / simple (frozen) | 8 / 1.0 | 1024² |
+| **backup only** — a subject Z-Image provably fails | animagine-xl-4.0-**opt** via `gen.py` | euler_ancestral / normal | 28 / 5.0 | 832×1216 portrait, 1024² square |
+
+**One model, one graph.** `gen_z.py` is the submitter for every final. The
+animagine row exists so a documented failure has an escape hatch — reaching
+for it before Z-Image has been tried and recorded is a pipeline violation,
+not a preference.
 
 Native buckets only — off-bucket sizes degrade anatomy by themselves.
 
@@ -87,6 +100,12 @@ Machine verdicts (RX 6600 XT gfx1032, 8 GB, measured 2026-10-16):
 - Tag-style, comma phrases. Composition guards always:
   `centered with generous margins on all sides`, `facing viewer`,
   `full body` (forces complete bodies, no cropped torsos).
+- **Z-Image takes tag-style prompts as well** — the shipped
+  `project-FATHER` characters and scenes are Z-Image renders driven by the
+  same comma-phrase grammar (e.g. `1girl, solo, anime heroine, … full body
+  head to feet, feet planted on the ground, facing viewer, centered with
+  generous margins on all sides, plain solid white background`). Write one
+  prompt grammar for the whole pipeline; do not switch grammars per model.
 - Character sheets: `character reference sheet`, plain white/light
   background, `neutral expression`, outfit locked per phrase.
 - Provenance: the `featured/` quality run (seeds 911–919) is archived with

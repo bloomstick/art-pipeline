@@ -25,6 +25,28 @@ scripts/recipes bump MINOR, breaking flag/model changes bump MAJOR.
 
 ## [Unreleased]
 
+### 2026-12-11 — Z-Image is the model for everything (ruling + doc correction)
+
+- **Audit finding:** 68 of 68 shipped asset workflows in
+  `project-FATHER/characters/heroine_2d` (`*.workflow.json`, every character
+  pose, scene, and corridor plate) load `z_image_turbo_int8_convrot` through
+  `UNETLoader` — zero used `CheckpointLoaderSimple` (animagine/SDXL). The
+  practice was already "Z-Image for everything"; the documentation said
+  otherwise and was wrong.
+- **Ruling (binding):** `gen_z.py` / `z_image_turbo_int8_convrot` is the
+  primary and default for **all** final work — characters, sprites,
+  character sheets, scenes, backgrounds, cards, props, and drafts.
+  `animagine-xl-4.0-opt` via `gen.py` is **backup only**, permitted for a
+  subject Z-Image provably fails, with the failed attempts in the ledger.
+  `sd_xl_base_1.0` stays for logos/marks.
+- **Docs corrected:** README checkpoints + script table + a binding model
+  rule in the app-recipes section; SKILL §0 checkpoint block, §1 recipe
+  table (animagine demoted to a "backup only" row with an explicit
+  pipeline-violation note), §2 gained the Z-Image tag-grammar note,
+  frontmatter description rewritten.
+- **No script change:** `gen.py` already requires explicit
+  `--ckpt/--steps`; nothing silently defaults to a checkpoint model.
+
 - **`sd_xl_turbo_1.0_fp16` removed from the machine; banned in all guidance
   (2026-10-20).** Root cause of the banner-rebuild failure chain:
   `media_generate` hard-coded a 4-step Turbo recipe (draft quality on any
@@ -66,6 +88,9 @@ scripts/recipes bump MINOR, breaking flag/model changes bump MAJOR.
   faces three runs straight, Aniplace 2026-10-13). Base 4.0 stays only
   for single VN sprites (noveldream 2026-10-11 A/B stands) and
   `sd_xl_base_1.0` stays the mark tool.
+  > **SUPERSEDED 2026-12-11** — this entry was wrong about practice and is
+  > now wrong about policy. Z-Image (`gen_z.py`) is the model for
+  > everything; animagine is backup only. See [Unreleased] above.
 - VTracer recipe for illustrated art: watershed + cutout + curated
   palette, chroma-key transparency handling, `--simplify 1.5`, and
   render-based (not path-count) verification.

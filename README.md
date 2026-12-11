@@ -36,17 +36,21 @@ Portable env contract (no machine paths here — set per PC, see MACHINE-SETUP):
   --disable-auto-launch` (stock ROCm 7.x lacks gfx1032 support).
   Requires Adrenalin 26.x + TdrDelay/TdrDdiDelay=60+.
 - Checkpoints (installed per MACHINE-SETUP §3, never committed):
-  **`z_image_turbo_int8_convrot` + CLIP `qwen_3_4b_fp8_mixed` + VAE `ae`
-  (DEFAULT scene/photoreal finals via `gen_z.py`, 8-step proven graph;
-  also covers quick drafts)**, `animagine-xl-4.0` + `-opt` (Opt is the
-  DEFAULT for anime character/scene work: card-documented stability/anatomy
-  wins, clean faces three runs straight including an 8-head crossover,
-  Aniplace verdict 2026-10-13; noveldream keeps base 4.0 for single VN
-  sprites per their 2026-10-11 A/B until they re-test),
-  `sd_xl_base_1.0` (logos/marks — Opt is an illustration model, not a
-  mark tool). **`sd_xl_turbo_1.0_fp16` REMOVED from the machine
-  (2026-10-20)** — its 4-step recipe produced draft-quality finals; only
-  re-download with a ledger justification.
+  **`z_image_turbo_int8_convrot` + CLIP `qwen_3_4b_fp8_mixed` + VAE `ae` —
+  THE MODEL FOR EVERYTHING** (via `gen_z.py`, 8-step proven graph). This is
+  the primary and default for *all* final work — anime characters, sprites,
+  character sheets, scenes, backgrounds, cards, props, and quick drafts
+  alike. Evidence (2026-12-11 audit): 68 of 68 shipped asset workflows in
+  `project-FATHER/characters/heroine_2d` used this UNET; zero used a
+  checkpoint model. `animagine-xl-4.0` + `-opt` is a **BACKUP ONLY** — it
+  runs through `gen.py` with explicit `--ckpt/--steps/--cfg` and is used
+  solely when Z-Image repeatedly fails a specific subject (hands, tight
+  multi-character staging) and the attempt history is recorded in the
+  ledger. It is never the default, never a silent fallback, and never a
+  per-task convenience choice. `sd_xl_base_1.0` (logos/marks only — Opt is
+  an illustration model, not a mark tool). **`sd_xl_turbo_1.0_fp16` REMOVED
+  from the machine (2026-10-20)** — its 4-step recipe produced draft-quality
+  finals; only re-download with a ledger justification.
   IPAdapter (`models/ipadapter` + `models/clip_vision`) for `ipa.py`.
   Upscaler `RealESRGAN_x4plus.pth` (`ART_ESRGAN_MODEL`) for `cupscale.py`.
 - Python 3.12 with `rembg[cpu]`, `Pillow`, `numpy`, `opencv-python`
@@ -60,7 +64,7 @@ Portable env contract (no machine paths here — set per PC, see MACHINE-SETUP):
 | script | purpose |
 |---|---|
 | `smoke.py` | Server check: waits for ComfyUI, runs one Z-Image-Turbo int8 render via `gen_z.py` (`smoke.py [OUT]`), 1024² |
-| `gen.py` | ComfyUI txt2img. `--prompt --out [--ckpt --steps --cfg --sampler --scheduler --w --h --seed]` (defaults: 4-step Turbo 1024 drafts — finals MUST override ckpt/steps) |
+| `gen.py` | ComfyUI txt2img from a **checkpoint** model. `--prompt --out --ckpt --steps [--cfg --sampler --scheduler --w --h --seed]`. Checkpoint models are BACKUP ONLY (`animagine-xl-4.0-opt`), never the default — primary work uses `gen_z.py`. `--ckpt`/`--steps` are required on purpose. |
 | `ipa.py` | Style-locked txt2img via IPAdapter (`--ref` style anchor, `--weight` default 0.5 locked, `--wtype`) |
 | `refine.py` | img2img polish / expression variants (`--denoise`, expression-only prompt deltas) |
 | `patch.py` | Surgical patch: crop `--box` → img2img repaint → feathered paste-back (anti-hallucination ladder step 1) |
@@ -110,6 +114,13 @@ ledgers) live in consuming projects, which point AT this repo
 (submodule pin + `image-gen` skill). They reference upstream versions;
 they never fork shared logic here. Governance (binding): ALL image work
 runs through this repo — amend here, never invent a parallel pipeline.
+
+**Model rule (binding, 2026-12-11): `gen_z.py` / `z_image_turbo_int8_convrot`
+for everything.** Characters, sprites, sheets, scenes, backgrounds, cards,
+props, and drafts all start on Z-Image. `animagine-xl-4.0-opt` via `gen.py`
+is a backup for a subject Z-Image provably cannot render, with the failed
+attempts recorded in the ledger. A consumer doc claiming animagine is the
+"default for anime character work" is stale — fix it there, not here.
 
 - noveldream `docs/art-pipeline.md`: VN cast recipe, prompt templates,
   per-asset ledgers (`assets/cast/*.json`, `assets/bg/backgrounds.json`,
